@@ -138,3 +138,22 @@ docs/
 
 See [`docs/TRD.md`](docs/TRD.md) for the full discussion including
 alternatives considered.
+
+## Scope notes
+
+- **Manager-approval flow is intentionally out of scope.** The persona mentions
+  managers approving requests, but this microservice owns the *balance integrity*
+  contract — HCM is the source-of-truth validator. A `POST /requests/:id/manager-approve`
+  endpoint that gates a request before the HCM call is a small additive change,
+  but mixing it into the saga would conflate two concerns (workflow vs. system-of-record
+  reconciliation). Left as a deliberate boundary.
+- **No realtime "GET balance from HCM" passthrough.** Reads are served from the
+  local cache, kept fresh by the inbound webhook + nightly fallback cron. The
+  TRD's "Local cache vs. live HCM data" trade-off has the full reasoning.
+
+## Proof of coverage
+
+CI runs on every push and uploads the full coverage HTML as an artifact —
+download from the latest green run on the
+[Actions tab](https://github.com/meeesum/time-off-microservice/actions).
+Locally, `npm run test:cov` writes the same report to `./coverage/lcov-report/index.html`.
